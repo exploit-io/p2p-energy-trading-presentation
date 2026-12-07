@@ -1,0 +1,6 @@
+{
+  "name": "Location-Aware P2P Energy Trading — Research Presentation",
+  "description": "Interactive 22-slide academic presentation and visual infographic deck explaining Khorasany et al. (2021): Lightweight Blockchain Framework for Location-Aware Peer-to-Peer Energy Trading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

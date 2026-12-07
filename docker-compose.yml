@@ -1,0 +1,10 @@
+services:
+  p2p-energy-deck:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: p2p-energy-deck:latest
+    container_name: p2p-energy-deck
+    ports:
+      - "${PORT:-3000}:80"
+    restart: unless-stopped
