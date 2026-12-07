@@ -5,3 +5,4 @@ server.js
 .env.local
 .DS_Store
 *.log
+.commandcode
