@@ -1,44 +1,26 @@
-# Location-Aware P2P Energy Trading — Interactive Presentation Deck
+# ⚡ Location-Aware P2P Energy Trading — Interactive Deck
 
-An interactive 22-slide academic presentation explaining **Khorasany, Dorri, Razzaghi, & Jurdak (2021)**, *Lightweight Blockchain Framework for Location-Aware Peer-to-Peer Energy Trading* (IJEPES, Vol. 127).
+🔗 **Live slides:** https://exploit-io.github.io/p2p-energy-trading-presentation/
+📦 **Repo:** https://github.com/exploit-io/p2p-energy-trading-presentation
 
-## Deploy to GitHub Pages (GitHub Actions)
+A 22-slide interactive presentation on **Khorasany, Dorri, Razzaghi & Jurdak (2021)** — *Lightweight Blockchain Framework for Location-Aware Peer-to-Peer Energy Trading* (IJEPES, Vol. 127). 📄🛰️
 
-This repository includes `.github/workflows/deploy-pages.yml` ready for automatic deployment:
-
-1. Push the extracted project folder to a GitHub repository (`main` or `master` branch):
-   ```bash
-   cd p2p-energy-deck
-   git init && git add . && git commit -m "Deploy P2P energy trading slides"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-2. On GitHub, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
-3. The **Deploy Presentation Slides to GitHub Pages** workflow runs automatically and publishes your live slide deck URL.
-
-## Run with Docker Compose
-
-```bash
-docker compose up --build -d
-```
-
-Then open **http://localhost:3000** in your browser. To stop the container:
-
-```bash
-docker compose down
-```
-
-## Run with Plain Docker
-
-```bash
-docker build -t p2p-energy-deck .
-docker run -d --name p2p-energy-deck -p 3000:80 p2p-energy-deck
-```
-
-## Local Development (Without Docker)
+## 🚀 Run Locally
 
 ```bash
 npm install --legacy-peer-deps
-npm run dev
+npm run dev      # http://localhost:3000
 ```
+
+## 🐳 Docker
+
+```bash
+docker compose up --build -d   # http://localhost:3000
+docker compose down
+```
+
+## 🌍 Deploy
+
+Every push to `main` triggers `.github/workflows/deploy-pages.yml`, which builds with Vite and publishes to **GitHub Pages** via GitHub Actions. 🚢
+
+> Make sure **Settings → Pages → Source** is set to **GitHub Actions**. ✅
