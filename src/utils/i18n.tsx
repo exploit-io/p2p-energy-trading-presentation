@@ -12,14 +12,14 @@ interface LanguageContextValue {
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: 'en',
-  isRtl: false,
+  lang: 'fa',
+  isRtl: true,
   setLang: () => {},
   toggleLang: () => {},
 });
 
 export function getInitialLanguage(): Language {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return 'fa';
   try {
     const params = new URLSearchParams(window.location.search);
     const urlLang = params.get('lang');
@@ -33,7 +33,7 @@ export function getInitialLanguage(): Language {
   } catch {
     // Ignore storage access errors in restricted sandboxes
   }
-  return 'en';
+  return 'fa';
 }
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
