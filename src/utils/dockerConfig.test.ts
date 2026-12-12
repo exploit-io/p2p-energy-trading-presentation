@@ -77,4 +77,22 @@ test('Generated Docker project ZIP archive loads cleanly via JSZip with UNIX ent
       );
     }
   }
+
+  const pdfNames = [
+    'P2P-Energy-Trading-Slides-EN.pdf',
+    'P2P-Energy-Trading-Slides-FA.pdf',
+    'P2P-Energy-Summary-Transcript-EN.pdf',
+    'P2P-Energy-Summary-Transcript-FA.pdf',
+  ];
+  for (const pdfName of pdfNames) {
+    const diskBuf = fs.readFileSync(path.join(ROOT, 'public', 'exports', pdfName));
+    assert.equal(diskBuf.subarray(0, 5).toString('ascii'), '%PDF-', `${pdfName} on disk must start with %PDF-`);
+    assert.ok(diskBuf.subarray(diskBuf.length - 32).toString('ascii').includes('%%EOF'), `${pdfName} must end with %%EOF`);
+
+    const zipEntry = loaded.file(`p2p-energy-deck/public/exports/${pdfName}`);
+    assert.ok(zipEntry, `${pdfName} must be bundled inside p2p-energy-deck-docker.zip`);
+    const zipPdfBuf = await zipEntry.async('nodebuffer');
+    assert.equal(zipPdfBuf.subarray(0, 5).toString('ascii'), '%PDF-', `${pdfName} in ZIP must start with %PDF-`);
+    assert.equal(zipPdfBuf.length, diskBuf.length, `${pdfName} in ZIP must match disk byte length`);
+  }
 });

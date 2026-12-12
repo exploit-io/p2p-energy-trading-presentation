@@ -5,6 +5,7 @@ import {
   BASE_SLIDE_WIDTH,
   computeSlideFitScale,
 } from '../utils/presentationLogic';
+import { UI_STRINGS, useLanguage } from '../utils/i18n';
 import { IntroProblemSlides } from './slides/IntroProblemSlides';
 import { ArchitectureOptimizationSlides } from './slides/ArchitectureOptimizationSlides';
 import { FourStagesSlides } from './slides/FourStagesSlides';
@@ -34,6 +35,8 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   direction = 'next',
   onNavigateSlide,
 }) => {
+  const { lang, isRtl } = useLanguage();
+  const ui = UI_STRINGS[lang];
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [stageBounds, setStageBounds] = useState<{ width: number; height: number }>(() => {
     if (typeof window === 'undefined') {
@@ -73,7 +76,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
     return () => window.removeEventListener('resize', updateBounds);
   }, []);
 
-  // Use true scaled 16:9 stage on tablet/desktop landscape viewports (>= 768px wide);
+  // Use true scaled 16:9 stage on tablet/desktop landscape viewports (>= 720px wide);
   // keep fluid vertical layout on narrow portrait mobile screens for comfortable reading.
   const useScaled16x9 = stageBounds.width >= 720 && stageBounds.height >= 340;
   const scale = useScaled16x9
@@ -83,6 +86,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   const scaledWidth = Math.round(BASE_SLIDE_WIDTH * scale);
   const scaledHeight = Math.round(BASE_SLIDE_HEIGHT * scale);
   const enterAnimClass = direction === 'prev' ? 'animate-slide-prev' : 'animate-slide-next';
+  const slideCounterText = `${ui.slideLabel} ${String(slide.number).padStart(2, '0')} / 22`;
 
   if (!useScaled16x9) {
     return (
@@ -91,6 +95,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
         className="w-full flex-1 flex flex-col justify-center px-3 py-3"
       >
         <div
+          dir={isRtl ? 'rtl' : 'ltr'}
           className="w-full bg-white border border-slate-200/90 rounded-2xl shadow-[0_12px_40px_-20px_rgba(15,23,42,0.14)] overflow-hidden flex flex-col"
           data-testid="active-slide-frame"
           data-slide-number={slide.number}
@@ -99,16 +104,16 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 text-xs text-slate-500">
             <span className="truncate font-medium text-slate-600">{slide.sectionLabel}</span>
             <span className="font-mono tabular-nums whitespace-nowrap shrink-0 text-slate-400">
-              Slide {String(slide.number).padStart(2, '0')} / 22
+              {slideCounterText}
             </span>
           </div>
           <div className="flex-1 px-4 py-5 flex flex-col">
-            <div key={slide.number} className={`flex-1 flex flex-col ${enterAnimClass}`}>
+            <div key={`${lang}-${slide.number}`} className={`flex-1 flex flex-col ${enterAnimClass}`}>
               {renderSlideBody(slide.number, onNavigateSlide)}
             </div>
           </div>
           <div className="px-4 py-2.5 border-t border-slate-100 bg-slate-50/60 text-xs text-slate-500">
-            <p className="italic">{slide.figureCaption}</p>
+            <p className={isRtl ? '' : 'italic'}>{slide.figureCaption}</p>
           </div>
         </div>
       </div>
@@ -118,13 +123,16 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   return (
     <div
       ref={stageRef}
+      dir="ltr"
       className="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden px-3 py-2"
     >
+      {/* Keep geometric scale wrapper LTR so transformOrigin: 'top left' stays centered identically in RTL */}
       <div
         style={{ width: `${scaledWidth}px`, height: `${scaledHeight}px` }}
         className="relative shrink-0"
       >
         <div
+          dir={isRtl ? 'rtl' : 'ltr'}
           style={{
             width: `${BASE_SLIDE_WIDTH}px`,
             height: `${BASE_SLIDE_HEIGHT}px`,
@@ -140,7 +148,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
           <div className="h-10 shrink-0 px-8 border-b border-slate-100 flex items-center justify-between gap-4 text-xs text-slate-500">
             <span className="truncate font-medium text-slate-600">{slide.sectionLabel}</span>
             <span className="font-mono tabular-nums whitespace-nowrap shrink-0 text-slate-400">
-              Slide {String(slide.number).padStart(2, '0')} / 22
+              {slideCounterText}
             </span>
           </div>
 
@@ -149,16 +157,16 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
             data-testid="slide-inner-body"
             className="flex-1 min-h-0 px-8 py-5 flex flex-col overflow-hidden"
           >
-            <div key={slide.number} className={`flex-1 min-h-0 flex flex-col ${enterAnimClass}`}>
+            <div key={`${lang}-${slide.number}`} className={`flex-1 min-h-0 flex flex-col ${enterAnimClass}`}>
               {renderSlideBody(slide.number, onNavigateSlide)}
             </div>
           </div>
 
           {/* Fixed 36px Editorial Figure Caption Footer */}
           <div className="h-9 shrink-0 px-8 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-4 text-xs text-slate-500">
-            <p className="italic truncate">{slide.figureCaption}</p>
+            <p className={`truncate ${isRtl ? '' : 'italic'}`}>{slide.figureCaption}</p>
             <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap shrink-0">
-              Khorasany et al. · IJEPES 2021
+              {ui.paperRefShort}
             </span>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { SlideMeta } from '../data/slidesData';
+import { UI_STRINGS, useLanguage } from '../utils/i18n';
 
 interface SpeakerNotesDrawerProps {
   slide: SlideMeta;
@@ -8,6 +9,9 @@ interface SpeakerNotesDrawerProps {
 }
 
 export const SpeakerNotesDrawer: React.FC<SpeakerNotesDrawerProps> = ({ slide, onClose }) => {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+
   return (
     <aside
       aria-label="Speaker presentation notes"
@@ -17,14 +21,14 @@ export const SpeakerNotesDrawer: React.FC<SpeakerNotesDrawerProps> = ({ slide, o
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-2 mb-2.5">
           <div>
             <p className="text-xs font-mono font-semibold text-sky-700">
-              Presenter Talking Points · Slide {String(slide.number).padStart(2, '0')}
+              {ui.presenterPoints} · {ui.slideLabel} {String(slide.number).padStart(2, '0')}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">{slide.figureCaption}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close speaker notes"
+            aria-label={ui.closeNotes}
             className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
@@ -35,8 +39,8 @@ export const SpeakerNotesDrawer: React.FC<SpeakerNotesDrawerProps> = ({ slide, o
           <div className="lg:col-span-7">
             <p className="text-slate-700 leading-relaxed">{slide.speakerNotes}</p>
           </div>
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 pt-3 lg:pt-0 lg:pl-5">
-            <p className="text-xs font-semibold text-slate-500 mb-2">Key Takeaways</p>
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-s border-slate-100 pt-3 lg:pt-0 lg:ps-5">
+            <p className="text-xs font-semibold text-slate-500 mb-2">{ui.keyTakeaways}</p>
             <ul className="space-y-1.5 text-xs text-slate-600">
               {slide.summaryPoints.map((pt) => (
                 <li key={pt} className="leading-relaxed">

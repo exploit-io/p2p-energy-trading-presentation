@@ -15,6 +15,14 @@ import {
   getDeckProgressPercent,
   getSectionForSlide,
 } from './presentationLogic';
+import { SLIDES_DATA } from '../data/slidesData';
+import { SLIDES_DATA_FA } from '../data/slidesDataFa';
+import {
+  buildSummaryMarkdown,
+  buildTranscriptionMarkdown,
+  getExecutiveSummary,
+  getPresentationTranscript,
+} from '../data/presentationDocuments';
 
 test('16:9 slide fit scale preserves aspect ratio and fits cleanly inside landscape stages', () => {
   assert.equal(BASE_SLIDE_WIDTH / BASE_SLIDE_HEIGHT, 16 / 9);
@@ -89,4 +97,37 @@ test('paper benchmark deltas match Khorasany et al. (2021) reported improvements
   assert.equal(deltas.exportReductionPct, 91.9);
   assert.equal(deltas.consumerWelfareGainCents, 4205.77);
   assert.equal(deltas.producerWelfareGainCents, 544.67);
+});
+
+test('Persian slide metadata covers all 22 slides with matching structure and Persian text', () => {
+  assert.equal(SLIDES_DATA_FA.length, TOTAL_SLIDES);
+  assert.equal(SLIDES_DATA_FA.length, SLIDES_DATA.length);
+  const persianRegex = /[\u0600-\u06FF]/;
+  for (let i = 0; i < TOTAL_SLIDES; i++) {
+    const en = SLIDES_DATA[i];
+    const fa = SLIDES_DATA_FA[i];
+    assert.equal(fa.number, en.number);
+    assert.equal(fa.sectionId, en.sectionId);
+    assert.match(fa.title, persianRegex);
+    assert.match(fa.speakerNotes, persianRegex);
+    assert.ok(fa.summaryPoints.length > 0);
+  }
+});
+
+test('Bilingual executive summaries and 22-slide transcriptions generate complete EN and FA documents', () => {
+  const sumEn = getExecutiveSummary('en');
+  const sumFa = getExecutiveSummary('fa');
+  assert.equal(sumEn.metrics.length, 6);
+  assert.equal(sumFa.metrics.length, 6);
+  assert.equal(sumEn.benchmarkRows.length, sumFa.benchmarkRows.length);
+
+  const trEn = getPresentationTranscript('en');
+  const trFa = getPresentationTranscript('fa');
+  assert.equal(trEn.entries.length, TOTAL_SLIDES);
+  assert.equal(trFa.entries.length, TOTAL_SLIDES);
+
+  const mdEn = buildSummaryMarkdown('en');
+  const mdFa = buildTranscriptionMarkdown('fa');
+  assert.ok(mdEn.includes('IEEE 33-Bus'));
+  assert.match(mdFa, /اسلاید 22/);
 });
